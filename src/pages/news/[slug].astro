@@ -1,0 +1,49 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import { news, notices, dateText, articleUrl } from '../../data/bulletins'
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import ArrowLeft from '@lucide/astro/icons/arrow-left'
+
+export function getStaticPaths() {
+  return [...news, ...notices].map(item => ({
+    params: { slug: item.slug }, props: { item },
+  }))
+}
+const { item } = Astro.props
+const isNews = news.some(n => n.slug === item.slug)
+const list = isNews ? news : notices
+const category = isNews ? '校园新闻' : '通知公告'
+const indexPath = isNews ? '/news/' : '/notices/'
+const next = list[(list.findIndex(x => x.slug === item.slug)+1)%list.length]
+---
+<Layout title={item.title} description={item.paragraphs[0]} image={item.image}>
+  <article class="wrap">
+    <a class="text-link" href={indexPath}><ArrowLeft size={16}/> 返回{category}</a>
+    <header>
+      <h1>{item.title}</h1>
+      <div class="byline">
+        <strong>{item.category}</strong>
+        <time datetime={item.date}>{dateText(item.date)}</time>
+        <span>{item.author}</span>
+      </div>
+    </header>
+    <div class="prose">
+      {item.image && <img src={'/images/'+item.image+'.webp'} width="910" height="512" alt={item.title}/>}
+      {item.paragraphs.map(p => <p>{p}</p>)}
+    </div>
+    {item.link && <a class="button outline" href={item.link.href}>{item.link.text}<ArrowRight size={18}/></a>}
+    <a class="next" href={articleUrl(next)}><small>下一篇</small>{next.title}<ArrowRight size={19}/></a>
+  </article>
+</Layout>
+<style>
+  article { max-width:860px; padding:clamp(24px,4vw,64px) 0 70px }
+  header { margin:28px 0 32px; border-bottom:1px solid var(--line); padding-bottom:26px }
+  h1 { font-size:clamp(26px,2.5vw,38px); margin-bottom:15px }
+  .byline { display:flex; flex-wrap:wrap; gap:6px 20px; color:var(--muted); font-size:14px }
+  .byline strong { color:var(--red) }
+  .button { margin-top:26px }
+  .next { display:flex; gap:14px; margin-top:50px; padding:24px 0; border-top:1px solid var(--line); align-items:center }
+  .next:hover { color:var(--red) }
+  .next small { color:var(--muted); white-space:nowrap }
+  .next svg { margin-left:auto }
+</style>

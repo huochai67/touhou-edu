@@ -1,0 +1,9 @@
+---
+import Inside from '../../layouts/Inside.astro'
+import NewsTabs from '../../components/NewsTabs.astro'
+import NewsCards from '../../components/NewsCards.astro'
+---
+<Inside title="校园新闻" english="Campus News" image="school">
+  <NewsTabs />
+  <div style="--columns:3"><NewsCards level={2} /></div>
+</Inside>

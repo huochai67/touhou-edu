@@ -1,0 +1,42 @@
+---
+import Inside from '../layouts/Inside.astro'
+import { books } from '../data/books'
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+---
+<Inside title="图书馆" english="Library" image="archives">
+  <div class="note">
+    <p>红魔馆大图书馆 · 冬季每周二至周日 10:00 — 20:00 开放，周一闭馆。</p>
+    <a class="text-link" href="/news/library-hours/">冬季开放通知 <ArrowRight size={16}/></a>
+  </div>
+  <h2 class="subhead">东方书目导读</h2>
+  <p>馆员为新同学选了六部东方 Project 相关读物。索书号为校内设定，本页提供阅读导引。</p>
+  {books.map(book =>
+    <details id={book.code} name="books">
+      <summary>
+        <span>{book.code}</span><strong>{book.title}</strong><span>{book.subject}</span>
+      </summary>
+      <p>{book.desc}</p>
+    </details>
+  )}
+</Inside>
+<script>
+  function showBook() {
+    const book = document.getElementById(location.hash.slice(1))
+    if (book instanceof HTMLDetailsElement) book.open = true
+  }
+  showBook()
+  window.addEventListener('hashchange', showBook)
+</script>
+<style>
+  details { border-bottom:1px solid var(--line) }
+  details:first-of-type { margin-top:24px; border-top:1px solid var(--line) }
+  summary { cursor:pointer; list-style:none; padding:21px 0; display:flex; gap:22px; align-items:center }
+  summary::-webkit-details-marker { display:none }
+  summary:after { content:'+'; color:var(--red); font:24px var(--latin) }
+  details[open] summary:after { content:'−' }
+  summary strong { flex:1; font-size:18px }
+  span { font:15px sans-serif; color:var(--muted) }
+  span:first-child { color:var(--red) }
+  details p { padding:0 6% 20px; color:#605969; line-height:2 }
+  @media(max-width:620px){ summary { gap:12px } summary strong { font-size:16px } summary span:nth-child(3){ display:none } }
+</style>

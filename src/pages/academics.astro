@@ -1,0 +1,100 @@
+---
+import Inside from '../layouts/Inside.astro'
+import { courses, schools, weekday, schoolName } from '../data/school'
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import BookOpen from '@lucide/astro/icons/book-open'
+import MapPin from '@lucide/astro/icons/map-pin'
+import Clock from '@lucide/astro/icons/clock'
+---
+<Inside title="教育教学" english="Academics" image="books">
+  <div class="note">
+    <p>2027 年春季学期 · 共 {courses.length} 门公开课，可跨院选修。课表仅保存在当前浏览器。</p>
+    <a class="button" href="/portal/#schedule">我的课表<span id="count"></span><ArrowRight size={17}/></a>
+  </div>
+  <h2 class="subhead">课程目录</h2>
+  <div class="filters" role="group" aria-label="按学院筛选课程">
+    <button data-id="" aria-pressed="true">全部</button>
+    {schools.map(s => <button data-id={s.id} aria-pressed="false">{s.name}</button>)}
+  </div>
+  <p id="course-status" role="status"></p>
+  <div class="courses">
+    {courses.map(c =>
+      <section class="course" id={c.id} data-school={c.school}>
+        <div class="course-content">
+          <div class="label"><BookOpen size={17}/>{schoolName(c.school)} · {c.id}</div>
+          <h3>{c.title} <small>{c.teacher}</small></h3>
+          <p>{c.desc}</p>
+          <div class="caption"><span><Clock size={16}/>周{weekday[c.day]} {c.start}</span><span><MapPin size={16}/>{c.room}</span></div>
+        </div>
+        <button class="button outline" data-course={c.id} aria-pressed="false" aria-label={c.title+'，加入课表'} data-title={c.title}>加入课表</button>
+      </section>
+    )}
+  </div>
+</Inside>
+<script>
+  import { schedule, toggleCourse, storageError } from '../scripts/student'
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-id]')
+  const cards = document.querySelectorAll<HTMLElement>('.course')
+  const actions = document.querySelectorAll<HTMLButtonElement>('[data-course]')
+  function filterSchool(id: string) {
+    if (![...filters].some(btn => btn.dataset.id === id)) id = ''
+    filters.forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.id === id)))
+    cards.forEach(card => { card.hidden = !!id && card.dataset.school !== id })
+  }
+  function update() {
+    const ids = schedule().map(c => c.id)
+    document.querySelector('#count')!.textContent = '（' + ids.length + '）'
+    actions.forEach(btn => {
+      const chosen = ids.includes(btn.dataset.course!)
+      btn.setAttribute('aria-pressed',String(chosen))
+      btn.textContent = chosen ? '移出课表' : '加入课表'
+      btn.setAttribute('aria-label', btn.dataset.title + '，' + btn.textContent)
+    })
+  }
+  function loadFilter() {
+    filterSchool(location.hash ? '' : new URLSearchParams(location.search).get('school') || '')
+  }
+  filters.forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.dataset.id!
+      filterSchool(id)
+      history.replaceState(null, '', id ? '?school=' + id : location.pathname)
+    }
+  })
+  actions.forEach(btn => {
+    btn.onclick = () => {
+      const ok = toggleCourse(btn.dataset.course!)
+      document.querySelector('#course-status')!.textContent = ok ? '' : storageError
+      if (ok) update()
+    }
+  })
+  loadFilter()
+  update()
+  window.addEventListener('hashchange', loadFilter)
+  window.addEventListener('pageshow', update)
+  window.addEventListener('storage', update)
+</script>
+<style>
+  .filters { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:28px }
+  .filters button { padding:6px 16px; border:1px solid var(--line); border-radius:4px; font-size:15px }
+  .filters button[aria-pressed=true] { color:white; background:var(--red); border-color:var(--red) }
+  .filters button:hover { border-color:var(--red) }
+  #count { margin-inline:-8px }
+  #course-status { color:var(--red) }
+  .courses { display:grid; grid-template-columns:1fr 1fr; gap:22px }
+  .course { display:flex; justify-content:space-between; gap:14px; border:1px solid var(--line); border-radius:7px; padding:clamp(20px,2vw,32px); align-items:flex-start }
+  .label,.caption span { display:flex; gap:7px; align-items:center; font-size:14px }
+  .label { color:var(--red) }
+  h3 { font-size:20px; margin:12px 0 6px }
+  h3 small { color:var(--muted); font-size:15px; font-weight:400; display:inline-block; margin-left:7px }
+  .course p { color:#57535e; font-size:15px }
+  .caption { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:18px }
+  .course button { font-size:14px; white-space:nowrap; padding-inline:14px; min-height:36px }
+  .course button[aria-pressed=true] { background:#f8f6f5; border-color:#dedbdc; color:var(--text) }
+  @media(max-width:1040px){.courses { grid-template-columns:1fr }}
+  @media(max-width:600px){
+    .course { flex-direction:column }
+    .filters button { font-size:14px; padding:5px 10px }
+    .caption { margin-top:10px }
+  }
+</style>

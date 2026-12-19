@@ -1,0 +1,17 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import Inside from '../layouts/Inside.astro'
+import { schools } from '../data/school'
+---
+<Inside title="院系设置" english="Schools" image="school">
+  <div class="tiles">
+    {schools.map(s =>
+      <section id={s.id} class="tile">
+        <img src={'/images/'+s.image+'.webp'} alt="" width="530" height="260" loading="lazy" />
+        <h2>{s.name}<small>{s.field}</small></h2>
+        <p>{s.intro}</p>
+        <a class="text-link" href={'/academics/?school='+s.id}>查看{s.name}课程 <ArrowRight size={17}/></a>
+      </section>
+    )}
+  </div>
+</Inside>

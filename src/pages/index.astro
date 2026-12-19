@@ -1,0 +1,89 @@
+---
+import BookOpenText from '@lucide/astro/icons/book-open-text'
+import CalendarDays from '@lucide/astro/icons/calendar-days'
+import GraduationCap from '@lucide/astro/icons/graduation-cap'
+import IdCard from '@lucide/astro/icons/id-card'
+import Map from '@lucide/astro/icons/map'
+import ScrollText from '@lucide/astro/icons/scroll-text'
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import Layout from '../layouts/Layout.astro'
+import Hero from '../components/Hero.astro'
+import SectionTitle from '../components/SectionTitle.astro'
+import NewsCards from '../components/NewsCards.astro'
+import Notices from '../components/Notices.astro'
+import { places } from '../data/school'
+const services = [
+  {title:'课程查询', href:'/academics/', icon:ScrollText},
+  {title:'学年校历', href:'/calendar/', icon:CalendarDays},
+  {title:'图书馆', href:'/library/', icon:BookOpenText},
+  {title:'校园导览', href:'/campus/', icon:Map},
+  {title:'招生简章', href:'/admissions/', icon:GraduationCap},
+  {title:'我的学生证', href:'/portal/', icon:IdCard},
+]
+---
+<Layout>
+  <Hero />
+  <div class="bulletins wrap">
+    <section>
+      <SectionTitle name="校园新闻" en="News" href="/news/" />
+      <NewsCards limit={2} />
+    </section>
+    <section>
+      <SectionTitle name="通知公告" en="Notices" href="/notices/" />
+      <Notices limit={4} />
+    </section>
+  </div>
+  <nav class="shortcut-band" aria-label="校园服务">
+    <div class="wrap">
+      {services.map(({title,href,icon:Icon}) =>
+        <a href={href}><Icon size={30} stroke-width={1.5}/>{title}</a>
+      )}
+    </div>
+  </nav>
+  <section class="campus wrap">
+    <SectionTitle name="校园风光" en="Campus" href="/campus/" />
+    <div class="scenery">
+      {[places[0],places[4],places[1]].map(place =>
+        <a href={'/campus/#'+place.id}>
+          <img src={'/images/' + place.image + '.webp'} width="480" height="270" loading="lazy" alt=""/>
+          <span>{place.name}<ArrowUpRight size={21}/></span>
+        </a>
+      )}
+    </div>
+  </section>
+</Layout>
+<style>
+  .bulletins { display:grid; grid-template-columns:minmax(0,1.38fr) minmax(0,1fr); gap:4.3vw; padding:clamp(36px,3.2vw,56px) 0 clamp(44px,4vw,70px) }
+  .shortcut-band { background:#fcf7f5; border-block:1px solid #f5eeeb }
+  .shortcut-band div { display:grid; grid-template-columns:repeat(6,1fr); padding:32px 0 }
+  .shortcut-band a { display:flex; gap:13px; letter-spacing:.06em; justify-content:center; align-items:center; font-weight:500; min-height:38px }
+  .shortcut-band a:not(:first-child) { border-left:1px solid #e7dad7 }
+  .shortcut-band svg,.shortcut-band a:hover { color:var(--red) }
+  .campus { padding:50px 0 76px }
+  .scenery { display:grid; gap:24px; grid-template-columns:repeat(3,1fr) }
+  .scenery a { position:relative; overflow:hidden; border-radius:6px }
+  .scenery img { width:100%; height:auto; transition:transform .5s }
+  .scenery a:hover img { transform:scale(1.05) }
+  .scenery span { position:absolute; inset:auto 0 0; padding:50px 6% 18px; background:linear-gradient(transparent,#1b102acc); display:flex; justify-content:space-between; align-items:center; color:white; font:700 21px/1.4 var(--serif); letter-spacing:.08em }
+  @media(max-width:1120px) {
+    .bulletins { grid-template-columns:1.2fr 1fr }
+    .shortcut-band a { flex-direction:column; font-size:15px; gap:8px }
+  }
+  @media(max-width:900px) {
+    .bulletins { grid-template-columns:1fr; gap:36px }
+    .scenery { gap:12px }
+    .scenery span { font-size:17px }
+  }
+  @media(max-width:640px) {
+    .bulletins { padding:26px 0 34px; gap:28px }
+    .shortcut-band div { grid-template-columns:repeat(3,1fr); gap:22px 0; padding:24px 0 }
+    .shortcut-band a:nth-child(4) { border:none }
+    .shortcut-band a { font-size:14px }
+    .campus { padding:31px 0 42px }
+    .scenery { grid-template-columns:1fr 1fr }
+    .scenery a:first-child { grid-column:1/-1 }
+    .scenery img { aspect-ratio:1.44; object-fit:cover }
+    .scenery a:first-child img { aspect-ratio:2.2 }
+    .scenery span { padding-bottom:12px }
+  }
+</style>

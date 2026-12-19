@@ -1,0 +1,32 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import Inside from '../layouts/Inside.astro'
+import { places, clubs } from '../data/school'
+---
+<Inside title="校园生活" english="Campus Life" image="canal">
+  <h2 class="subhead">校园导览 <a href="#clubs" class="text-link">社团活动 <ArrowRight size={17}/></a></h2>
+  <div class="tiles">
+    {places.map(place =>
+      <section class="tile" id={place.id}>
+        <img src={'/images/'+place.image+'.webp'} alt="" width="530" height="260" loading="lazy" />
+        <h3>{place.name}</h3>
+        <p>{place.desc}</p>
+        {place.id==='library' && <a class="text-link" href="/library/">馆藏与开放时间 <ArrowRight size={17}/></a>}
+      </section>
+    )}
+  </div>
+  <h2 class="subhead" id="clubs">社团活动</h2>
+  <div class="tiles">
+    {clubs.map(club =>
+      <section class="tile">
+        <h3>{club.name}<small>{club.host}</small></h3>
+        <p>{club.desc}</p>
+        <div class="club-time">{club.when} · {club.where}</div>
+      </section>
+    )}
+  </div>
+</Inside>
+<style>
+  .club-time { margin-top:13px; font-size:14px; font-weight:500 }
+  .tile h3:first-child { margin-top:0 }
+</style>

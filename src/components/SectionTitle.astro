@@ -1,0 +1,24 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import Bell from '@lucide/astro/icons/bell'
+import Compass from '@lucide/astro/icons/compass'
+import Newspaper from '@lucide/astro/icons/newspaper'
+import Landmark from '@lucide/astro/icons/landmark'
+interface Props { name: string; en: 'News' | 'Notices' | 'Campus' | 'Schools'; href:string }
+const {name,en,href} = Astro.props
+const Icon = { News:Newspaper, Notices:Bell, Campus:Compass, Schools:Landmark }[en]
+---
+<header class="section-title">
+  <h2><Icon size={26} stroke-width={1.7}/>{name}<small lang="en">{en}</small></h2>
+  <a href={href} aria-label={'更多'+name}>更多 <ArrowRight size={17}/></a>
+</header>
+<style>
+  .section-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:23px; border-bottom:1px solid var(--line); padding-bottom:14px; position:relative }
+  .section-title:after { content:''; background:var(--red); position:absolute; bottom:-1px; height:2px; width:42px }
+  h2 { font-size:clamp(23px,1.86vw,29px); display:flex; gap:11px; align-items:center; letter-spacing:.04em }
+  h2 svg { color:var(--red); width:1em; height:1em }
+  small { font:16px/1 var(--latin); text-transform:uppercase; color:#7d7371; letter-spacing:.085em; align-self:center; margin-top:.39em; padding-left:3px }
+  a { color:var(--muted); display:flex; align-items:center; gap:9px; font-size:14px }
+  a:hover { color:var(--red) }
+  @media(max-width:680px){ .section-title { padding-bottom:10px; margin-bottom:17px } h2 { font-size:22px } small { font-size:14px } }
+</style>

@@ -1,0 +1,9 @@
+<nav aria-label="资讯分类">
+  <a href="/news/" aria-current={Astro.url.pathname==='/news/' ? 'page' : undefined}>校园新闻</a>
+  <a href="/notices/" aria-current={Astro.url.pathname==='/notices/' ? 'page' : undefined}>通知公告</a>
+</nav>
+<style>
+  nav { display:flex; gap:32px; margin-bottom:30px; border-bottom:1px solid var(--line) }
+  a { padding:0 8px 12px; font:700 21px/1.6 var(--serif); border-bottom:2px solid transparent }
+  a[aria-current],a:hover { border-color:var(--red); color:var(--red) }
+</style>

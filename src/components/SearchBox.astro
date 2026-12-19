@@ -1,0 +1,86 @@
+---
+import Search from '@lucide/astro/icons/search'
+import X from '@lucide/astro/icons/x'
+---
+<dialog id="search-box" aria-labelledby="search-label">
+  <div class="search-body">
+    <div class="bar">
+      <h2 id="search-label">站内搜索</h2>
+      <form method="dialog"><button aria-label="关闭搜索"><X size={22}/></button></form>
+    </div>
+    <label><Search size={20}/><input type="search" placeholder="搜索新闻、院系、课程或地点" autofocus aria-label="搜索关键词" /></label>
+    <p class="summary" aria-live="polite">常用入口</p>
+    <ul class="search-results"></ul>
+  </div>
+</dialog>
+<script>
+  import { schools, places, courses, clubs, nav } from '../data/school'
+  import { news, notices, articleUrl } from '../data/bulletins'
+  import { books } from '../data/books'
+  const common = [
+    ['学生服务', '学生门户', '/portal/', '学生证 我的课表'],
+    ['教务', '学年校历', '/calendar/', '假期 上课时间'],
+    ['教务', '课程目录', '/academics/', '选课'],
+    ['服务', '图书馆', '/library/', '馆藏 阅览'],
+    ['资讯', '通知公告', '/notices/', '公告'],
+  ]
+  const entries = [
+    ...common,
+    ...nav.map(item => ['导航',item.name,item.href]),
+    ...schools.map(s => ['院系',s.name,'/schools/#'+s.id,s.tutor+s.field+s.intro]),
+    ...courses.map(c => ['课程',c.title,'/academics/#'+c.id,c.teacher+c.room+c.desc]),
+    ...places.map(p => ['校园',p.name,'/campus/#'+p.id,p.desc]),
+    ...clubs.map(c => ['社团',c.name,'/campus/#clubs',c.host+c.desc]),
+    ...books.map(b => ['馆藏', b.title, '/library/#'+b.code, b.subject+b.desc]),
+    ...news.map(n => ['新闻',n.title,articleUrl(n),n.author+n.paragraphs.join('')]),
+    ...notices.map(n => ['通知',n.title,articleUrl(n),n.author+n.paragraphs.join('')]),
+  ]
+  const box = document.querySelector<HTMLDialogElement>('#search-box')!
+  const input = box.querySelector('input')!
+  const summary = box.querySelector('p')!
+  const list = box.querySelector('ul')!
+  function render() {
+    const q = input.value.toLowerCase().trim()
+    const matches = !q ? common : entries.filter(([kind,title,,text]) =>
+      q.split(/\s+/).every(term => (title+kind+(text || '')).toLowerCase().includes(term))
+    ).sort((a,b) => Number(b[1].includes(q)) - Number(a[1].includes(q)))
+    summary.textContent = !q ? '常用入口' : matches.length ? '找到 ' + matches.length + ' 条结果' : '没有找到相关内容，请试试其他关键词。'
+    list.replaceChildren(...matches.map(([kind,title,url]) => {
+      const row = document.createElement('li')
+      const a = document.createElement('a')
+      const type = document.createElement('span')
+      a.href = url
+      type.textContent = kind
+      a.append(type, title)
+      row.append(a)
+      return row
+    }))
+    list.scrollTop = 0
+  }
+  document.querySelector('.search-trigger')!.addEventListener('click', () => {
+    input.value = ''
+    render()
+    box.showModal()
+  })
+  input.addEventListener('input', render)
+  input.addEventListener('keydown', e => {
+    if (!e.isComposing && e.key === 'Enter') list.querySelector('a')?.click()
+  })
+  list.addEventListener('click', () => box.close())
+  box.addEventListener('click', e => { if (e.target === box) box.close() })
+</script>
+<style is:global>
+  body:has(#search-box[open]) { overflow:hidden }
+  #search-box { border:0; border-radius:10px; padding:0; width:min(91%,640px); margin:10vh auto auto; background:white; color:var(--text); max-height:80dvh }
+  #search-box::backdrop { background:rgba(28,21,34,.48); backdrop-filter:blur(4px) }
+  .search-body { padding:clamp(20px,4vw,34px) }
+  .search-body .bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px }
+  .search-body label { display:flex; align-items:center; gap:10px; border:1px solid var(--red); border-radius:5px; padding:12px; color:var(--red) }
+  .search-body input { flex:1; border:none; outline:none; color:var(--ink); width:100%; background:white }
+  .search-body .summary { color:var(--muted); font-size:14px; margin:20px 0 8px }
+  .search-results { max-height:43dvh; overflow:auto }
+  .search-results a { padding:11px 3px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:16px; font-size:15px }
+  .search-results a:hover { color:var(--red); background:var(--tint) }
+  .search-results a:focus-visible { outline-offset:-2px }
+  .search-results span { font-size:12px; flex:none; width:4em; color:var(--red) }
+</style>

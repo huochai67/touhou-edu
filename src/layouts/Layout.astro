@@ -1,0 +1,102 @@
+---
+import '../styles/global.css'
+import Menu from '@lucide/astro/icons/menu'
+import Search from '@lucide/astro/icons/search'
+import UserRound from '@lucide/astro/icons/user-round'
+import X from '@lucide/astro/icons/x'
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right'
+import ChevronUp from '@lucide/astro/icons/chevron-up'
+import Brand from '../components/Brand.astro'
+import SearchBox from '../components/SearchBox.astro'
+import { nav } from '../data/school'
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+}
+const { title, image = 'hakurei', description = '走进幻想乡大学，探访博丽神社、魔法森林与红魔馆大图书馆，了解院系、课程与校园生活。东方 Project 非官方同人创作。' } = Astro.props
+const pageTitle = title ? title + ' · 幻想乡大学' : '幻想乡大学 · Gensokyo University'
+const path = Astro.url.pathname
+const active = path.startsWith('/news/') || path === '/notices/' ? '/news/' : path
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#b92131" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/emblem.svg" type="image/svg+xml" />
+    {path === "/404/" || path === "/404.html"
+      ? <meta name="robots" content="noindex" />
+      : <link rel="canonical" href={new URL(path, Astro.site)} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/images/' + image + '.webp', Astro.site)} />
+    <meta property="og:type" content="website" />
+    <link rel="preload" href="/fonts/heading.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{pageTitle}</title>
+  </head>
+  <body id="top">
+    <a class="skip" href="#content">跳到正文</a>
+    <header class="site-header">
+      <div class="header-wrap">
+        <Brand />
+        <nav id="site-nav" aria-label="主导航">
+          {nav.map(({name, href}) => (
+            <a href={href} aria-current={href === active ? 'page' : undefined}>{name}</a>
+          ))}
+        </nav>
+        <div class="header-tools">
+          <button class="search-trigger tool" aria-label="站内搜索" aria-haspopup="dialog"><Search size={22} /></button>
+          <a class="portal-link" href="/portal/"><UserRound size={18} />学生门户</a>
+          <button class="nav-toggle tool" aria-label="导航菜单" aria-controls="site-nav" aria-expanded="false">
+            <Menu class="open-menu" /><X class="close-menu" />
+          </button>
+        </div>
+      </div>
+    </header>
+    <SearchBox />
+    <main id="content"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-main">
+          <Brand />
+          <div class="foot-links">
+            <a href="/about/">学校概况</a>
+            <a href="/calendar/">学年校历</a>
+            <a href="/portal/">学生门户</a>
+            <a href="/credits/">关于本站</a>
+            <a href="https://touhou-project.news/" target="_blank" rel="noopener noreferrer">东方 Project <ArrowUpRight size={14} /></a>
+          </div>
+          <a class="back-top" href="#top" aria-label="返回顶部"><ChevronUp /></a>
+        </div>
+        <div class="fineprint">
+          <span>本站为东方 Project 非官方同人创作，幻想乡大学为虚构学校，不提供真实学历或招生服务。原作 © 上海アリス幻樂団</span>
+          <span lang="en">TOUHOU.EDU.KG</span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle')!
+      const header = document.querySelector('header')!
+      function openMenu(open: boolean) {
+        header.classList.toggle('expanded', open)
+        toggle.setAttribute('aria-expanded', String(open))
+      }
+      toggle.addEventListener('click', () => openMenu(!header.classList.contains('expanded')))
+      document.addEventListener('click', e => {
+        if (!(e.target instanceof Element && e.target.closest('.nav-toggle'))) openMenu(false)
+      })
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && header.classList.contains('expanded')) {
+          openMenu(false)
+          toggle.focus()
+        }
+      })
+      header.addEventListener('focusout', e => {
+        if (!header.contains(e.relatedTarget as Node)) openMenu(false)
+      })
+    </script>
+  </body>
+</html>

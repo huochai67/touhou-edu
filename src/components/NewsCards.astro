@@ -1,0 +1,40 @@
+---
+import { news, dateText, articleUrl } from '../data/bulletins'
+const { limit = news.length, level = 3 } = Astro.props
+const Heading = level === 2 ? 'h2' : 'h3'
+---
+<div class="news-grid">
+  {news.slice(0,limit).map(n =>
+    <a class="news-card" href={articleUrl(n)}>
+      <div class="cover">
+        <img src={'/images/'+n.image+'.webp'} alt="" width="600" height="338" loading={limit===2 ? 'eager' : 'lazy'}/>
+      </div>
+      <div class="card-text">
+        <div class="meta"><span>{n.category}</span><time datetime={n.date}>{dateText(n.date)}</time></div>
+        <Heading class="news-head">{n.title}</Heading>
+      </div>
+    </a>
+  )}
+</div>
+<style>
+  .news-grid { display:grid; grid-template-columns:repeat(var(--columns,2),minmax(0,1fr)); gap:32px clamp(16px,1.7vw,27px) }
+  .cover { overflow:hidden; border-radius:6px; background:var(--tint) }
+  img { width:100%; height:auto; aspect-ratio:1.7; object-fit:cover; transition:transform .5s }
+  .news-card:hover img { transform:scale(1.04) }
+  .news-card:hover .news-head { color:var(--red) }
+  .meta { display:flex; align-items:center; gap:12px; margin:16px 0 7px; font-size:13px }
+  .meta span { color:var(--red); font-weight:500 }
+  time { color:var(--muted); display:flex; align-items:center; gap:12px; font-family:Arial,sans-serif }
+  time:before { content:''; width:1px; height:12px; background:#d8d2d0 }
+  .news-head { font-family:inherit; font-size:clamp(17px,1.24vw,20px); font-weight:600; transition:color .3s }
+  @media(max-width:1000px){ .news-grid { grid-template-columns:1fr 1fr } }
+  @media(max-width:560px){
+    .news-grid { column-gap:13px; row-gap:22px }
+    .cover { border-radius:4px }
+    img { aspect-ratio:1.55 }
+    .meta { font-size:11px; margin:9px 0 4px; gap:7px }
+    time { gap:7px }
+    .news-head { font-size:15px }
+  }
+  @media(max-width:355px){ time:before,.meta span { display:none } }
+</style>

@@ -1,0 +1,37 @@
+---
+import Inside from '../layouts/Inside.astro'
+import ArrowRight from '@lucide/astro/icons/arrow-right'
+import Blossom from '../components/Blossom.astro'
+---
+<Inside title="学校概况" english="About the University" image="campus">
+  <div class="about">
+    <div class="prose">
+      <h2 class="subhead">学校简介</h2>
+      <p>幻想乡大学的第一间教室，借在寺子屋的后院。白天是人类的孩子来上课，入夜后，妖怪们也围坐到灯下。两班人见不到面，只好把没解出来的问题留在黑板上。久而久之，每天早晨总有人赶着去看夜里留下的答案。</p>
+      <p>从博丽大结界建立的那一年算起，这块黑板已经用了一个多世纪。如今，学校在博丽神社、红魔馆和妖怪之山等地设有六个学院，仍保留着让不同族群在同一间教室接续讨论的传统。</p>
+      <h2 class="subhead">校训</h2>
+      <div class="motto">博学明辨 <Blossom /> 和而不同</div>
+      <p>同一场骤雪，村民记下了屋檐上的积雪，妖精画下了第一片冰晶，河童量出了来年春天的水位。学校鼓励学生在作出判断前，先听听另外两种答案。</p>
+      <p><a href="/credits/">了解本站的同人设定及创作来源</a></p>
+    </div>
+    <aside>
+      <img src="/emblem.svg" width="108" height="108" alt="幻想乡大学校徽" />
+      <h2>幻想乡大学</h2>
+      <p>校徽中央的阴阳玉取自博丽神社。环绕四周的樱花，是校门前最早开放的那一枝。</p>
+      <a href="/schools/">浏览六个学院 <ArrowRight size={17}/></a>
+      <a href="/campus/">漫步校园 <ArrowRight size={17}/></a>
+      <a href="/admissions/">入学指南 <ArrowRight size={17}/></a>
+    </aside>
+  </div>
+</Inside>
+<style>
+  .about { display:grid; grid-template-columns:2.3fr 1fr; gap:7vw; align-items:start }
+  .motto { font:700 21px/1.6 var(--serif); color:var(--red); display:flex; align-items:center; gap:16px; margin-bottom:16px; letter-spacing:.15em }
+  aside { border:1px solid var(--line); padding:35px; border-radius:8px; background:var(--tint) }
+  aside img { margin:auto }
+  aside h2 { text-align:center; margin:15px 0 10px; letter-spacing:.1em }
+  aside p { font-size:15px; color:var(--muted); margin-bottom:24px }
+  aside a { padding:13px 0; display:flex; align-items:center; justify-content:space-between; border-top:1px solid #e8dede }
+  aside a:hover { color:var(--red) }
+  @media(max-width:820px){ .about { grid-template-columns:1fr } }
+</style>

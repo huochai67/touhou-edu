@@ -1,0 +1,16 @@
+<a href="/" class="brand" aria-label="幻想乡大学 Gensokyo University 首页">
+  <img class="brand-emblem" src="/emblem.svg" alt="" width="57" height="57" />
+  <span>
+    <img src="/images/wordmark.webp" alt="幻想乡大学" width="156" height="34" />
+    <small lang="en">Gensokyo University</small>
+  </span>
+</a>
+<style>
+  .brand { display:flex; align-items:center; gap: .62em; width:max-content; flex:none; color:inherit; font-size:clamp(13px,1.15vw,16px) }
+  .brand-emblem { width:3.6em; height:3.6em }
+  .brand span { display:flex; flex-direction:column; align-items:center; gap:.34em }
+  .brand span img { width:9.65em; height:auto }
+  .brand small { font:600 .64em/1 var(--latin); letter-spacing:.119em; text-transform:uppercase; white-space:nowrap }
+  @media (max-width:540px) { .brand {font-size:11px} }
+  @media (max-width:360px) { .brand {font-size:9.8px} }
+</style>
